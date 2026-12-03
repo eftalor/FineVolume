@@ -1,0 +1,8 @@
+.build/
+.build-*/
+FineVolume.app/
+dist/
+.DS_Store
+*.xcodeproj/
+.swiftpm/
+CLAUDE.local.md
