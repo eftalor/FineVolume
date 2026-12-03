@@ -10,7 +10,7 @@ exactly as if you held **Option+Shift**, without holding anything.
 - Pick the step in the menu bar: **Quarter** (64 levels, default), **Half** (32), or **Standard** (16, macOS as usual).
 - Hold any modifier to get macOS's normal behaviour (Option+Shift still works, Option still opens Sound settings).
 - The mute key is left to macOS.
-- Tiny: one menu-bar icon, no Dock icon, no network, no settings window. A few hundred lines of Swift.
+- Tiny: one menu-bar icon (a little speaker and staircase), no Dock icon, no network, no settings window. A few hundred lines of Swift.
 
 ## Why
 

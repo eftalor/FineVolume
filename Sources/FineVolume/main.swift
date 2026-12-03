@@ -121,11 +121,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func updateIcon() {
         let ok = tap.isRunning
-        let img = NSImage(systemSymbolName: ok ? "speaker.wave.2" : "speaker.badge.exclamationmark",
-                          accessibilityDescription: "FineVolume")
-        img?.isTemplate = true
-        statusItem?.button?.image = img
+        statusItem?.button?.image = Self.menuBarIcon(active: ok)
         statusItem?.button?.toolTip = ok ? "FineVolume" : "FineVolume needs Accessibility access"
+    }
+
+    /// The app icon in miniature: a speaker and a staircase, as a template image (follows light/dark menu bars).
+    /// Without Accessibility it's drawn faint with a small "!" over the stairs.
+    static func menuBarIcon(active: Bool) -> NSImage {
+        let size = NSSize(width: 24, height: 18)
+        let img = NSImage(size: size, flipped: false) { _ in
+            let alpha: CGFloat = active ? 1 : 0.4
+            if let sym = NSImage(systemSymbolName: "speaker.fill", accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: 10, weight: .bold)) {
+                let s = sym.size
+                sym.draw(in: NSRect(x: 0, y: 3, width: s.width, height: s.height),
+                         from: .zero, operation: .sourceOver, fraction: alpha)
+            }
+            // Four steps rising to the right, from x 11 to 23, bottom 3, top 15.
+            let stairs = NSBezierPath()
+            let steps = 4, x0: CGFloat = 11, x1: CGFloat = 23, y0: CGFloat = 3, top: CGFloat = 15
+            let w = (x1 - x0) / CGFloat(steps), h = (top - y0) / CGFloat(steps)
+            stairs.move(to: NSPoint(x: x0, y: y0))
+            for i in 0..<steps {
+                let x = x0 + CGFloat(i) * w, y = y0 + CGFloat(i + 1) * h
+                stairs.line(to: NSPoint(x: x, y: y))
+                stairs.line(to: NSPoint(x: x + w, y: y))
+            }
+            stairs.line(to: NSPoint(x: x1, y: y0))
+            stairs.close()
+            NSColor.black.withAlphaComponent(alpha).setFill()
+            stairs.fill()
+            if !active {
+                let bang = NSAttributedString(string: "!", attributes: [
+                    .font: NSFont.systemFont(ofSize: 11, weight: .heavy), .foregroundColor: NSColor.black])
+                bang.draw(at: NSPoint(x: 13, y: 7))
+            }
+            return true
+        }
+        img.isTemplate = true
+        img.accessibilityDescription = "FineVolume"
+        return img
     }
 
     @objc func pickStep(_ sender: NSMenuItem) {

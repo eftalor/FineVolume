@@ -25,8 +25,10 @@ Started 2026-12-03.
 - Settings (UserDefaults, domain `local.finevolume`): `quarterSteps` 1 (quarter, default) / 2 (half) / 4 (standard =
   tap passes everything). `accessResetFor` = build stamp of the last self-reset of the TCC entry.
 - `main.swift`: `.accessory` app (LSUIElement, no Dock icon), `NSStatusItem` with menu (volume readout, step
-  choice, Accessibility status, Open at Login via `SMAppService.mainApp`, About, Quit). Icon `speaker.wave.2`,
-  or `speaker.badge.exclamationmark` while the tap isn't running.
+  choice, Accessibility status, Open at Login via `SMAppService.mainApp`, About, Quit). Menu-bar icon: `menuBarIcon(active:)` draws the
+  app icon in miniature (24x18 pt template: `speaker.fill` 10 pt + a 4-step staircase); faint with a "!" while the
+  tap isn't running. Status items have no window of their own in CGWindowList on macOS 27; check it with
+  `screencapture -x -R <menu-bar region>` and crop.
 - Accessibility flow: `AXIsProcessTrusted()` → start tap. Otherwise, once per build (executable mtime + version),
   run `tccutil reset Accessibility local.finevolume` (a stale grant from an older ad-hoc build can't be re-enabled,
   and the list is hidden on the work Mac), then `AXIsProcessTrustedWithOptions(prompt)` and poll every 2 s.
