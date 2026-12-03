@@ -11,6 +11,8 @@ exactly as if you held **Option+Shift**, without holding anything.
 - Holding a key repeats in quarter steps too: the whole range in about 2 seconds.
 - Hold any modifier to get macOS's normal behaviour (Option+Shift still works, Option still opens Sound settings).
 - The mute key is left to macOS.
+- Turn the volume **click** (macOS's "Play feedback when volume is changed") on or off right from the menu.
+- Hide the menu-bar icon if your menu bar is crowded; FineVolume keeps working.
 - Tiny: one menu-bar icon (a little speaker and staircase; can be hidden), no Dock icon, no network, no settings window. A few hundred lines of Swift.
 
 ## Why
@@ -49,6 +51,12 @@ To change the volume keys FineVolume needs **Accessibility** access. On first la
 
 Turn on **Open at Login** in FineVolume's menu.
 
+### Volume click
+
+**Play Feedback When Volume Is Changed** in FineVolume's menu is the same switch as in *System Settings → Sound*:
+the short click on each volume key press. FineVolume changes the system setting itself, so System Settings shows
+the same state.
+
 ### Hiding the menu-bar icon
 
 Choose **Hide Menu Bar Icon…** in its menu. FineVolume keeps working. To get the icon back, open FineVolume again
@@ -69,6 +77,9 @@ Needs Xcode **or** just the Command Line Tools (`xcode-select --install`). Witho
 volume-up with synthetic key events, measures the real change, puts your volume back, and writes PASS/FAIL lines to
 `~/Library/Logs/FineVolume.log`.
 
+**Click test:** `open -n -W /Applications/FineVolume.app --args --feedbacktest` (quit FineVolume first, nothing
+else playing). Presses volume-up with the click setting on and off and logs whether a sound played.
+
 ### Releasing
 
 The version lives in `VERSION`. GitHub Actions builds every push; a version tag also publishes a release:
@@ -87,6 +98,7 @@ Half). macOS then does its normal quarter step. Its own events are marked, so th
 |---|---|
 | `KeyTap.swift` | The event tap and the Option+Shift events |
 | `main.swift` | Menu-bar item, settings, Accessibility request, Open at Login |
+| `Feedback.swift` | The volume click setting (`com.apple.sound.beep.feedback`) |
 | `Volume.swift` | Reads/sets the output volume through CoreAudio (for the menu and the self-test) |
 | `SelfTest.swift` | `--selftest` |
 | `Log.swift` | `~/Library/Logs/FineVolume.log` |

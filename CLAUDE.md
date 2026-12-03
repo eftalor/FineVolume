@@ -25,7 +25,8 @@ Started 2026-12-03.
 - Settings (UserDefaults, domain `local.finevolume`): `quarterSteps` 1 (quarter, default) / 2 (half) / 4 (standard =
   tap passes everything). `accessResetFor` = build stamp of the last self-reset of the TCC entry.
 - `main.swift`: `.accessory` app (LSUIElement, no Dock icon), `NSStatusItem` with menu (volume readout, step
-  choice, Accessibility status, Open at Login via `SMAppService.mainApp`, Hide Menu Bar Icon…, About, Quit). Menu-bar icon: `menuBarIcon(active:)` draws the
+  choice, Play Feedback When Volume Is Changed, Accessibility status, Open at Login via `SMAppService.mainApp`,
+  Hide Menu Bar Icon…, About, Quit). Menu-bar icon: `menuBarIcon(active:)` draws the
   app icon in miniature (24x18 pt template: `speaker.fill` 10 pt + a 4-step staircase); faint with a "!" while the
   tap isn't running. Status items have no window of their own in CGWindowList on macOS 27; check it with
   `screencapture -x -R <menu-bar region>` and crop.
@@ -55,6 +56,13 @@ Started 2026-12-03.
   with the tap 8/64 (quarter) and 16/64 (half), both methods: 11/11 PASS. Real F11/F12 holds on the Air (debug log):
   repeats start after ~0.4 s and come every ~33 ms (the user's key-repeat setting); each became one quarter step
   (259 repeats, every press had its release). A hold sweeps 0-100 % in ~2 s (macOS alone: ~0.5 s).
+- **Volume click** (`Feedback.swift`): global pref `com.apple.sound.beep.feedback` 0/1 (CFPreferences, any app, current
+  user, any host), then the distributed notification `com.apple.sound.settingsChangedNotification` (BezelServices has
+  `beepFeedbackChanged:`). Observing *all* distributed notifications (name nil) delivers nothing on macOS 27, and the
+  log shows nothing, so the exact System Settings notification wasn't captured; the click test proves it works.
+- **Click test, 2026-12-03 on the Air:** `--feedbacktest` (output device "running somewhere" within 1 s of a press =
+  click). Setting on: plain and Option+Shift presses click; off: both silent; on again: both click. So Option+Shift
+  does not invert the setting (Shift alone does, per Apple). The user also toggled it from the menu: works.
 - Debug log: `defaults write local.finevolume debug -bool true` logs every volume key event the tap sees
   (`key: up|down press|release (repeat) -> N quarter step(s), method`); `defaults delete local.finevolume debug` to stop.
 - Log: `~/Library/Logs/FineVolume.log` (start, tap state, access, settings, selftest lines).
@@ -89,6 +97,7 @@ Started 2026-12-03.
 - [x] Hide Menu Bar Icon… (default `hideIcon`; `statusItem.isVisible`, never hidden while the tap isn't running;
       opening the app again shows it via `applicationShouldHandleReopen`). Tested on the Air 2026-12-03: hide from
       the menu (the user), reopen shows it, restart with `hideIcon` keeps it hidden (screenshots).
+- [x] Volume click switch in the menu (the user's idea), tested 2026-12-03
 - [ ] Test Open at Login (SMAppService with an ad-hoc signed app) on both Macs
 - [ ] Check Fn+F12 with "Use F1, F2… as standard function keys" on
 

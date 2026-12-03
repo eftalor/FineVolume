@@ -64,3 +64,49 @@ enum SelfTest {
         }
     }
 }
+
+/// `open FineVolume.app --args --feedbacktest`: does a volume key press make the feedback click, with the setting
+/// on and off, for a plain press and for FineVolume's Option+Shift press? "Heard" = the output device started
+/// running within 1 s. Needs silence (nothing else playing) and Accessibility. Restores setting and volume.
+enum FeedbackTest {
+    static func run(tap: KeyTap) {
+        guard AXIsProcessTrusted(), let volume = Volume.get() else {
+            Log.write("feedbacktest: FAIL no Accessibility access or no volume control")
+            exit(2)
+        }
+        let original = Feedback.isOn
+        Thread.detachNewThread {
+            func waitSilence() -> Bool {
+                for _ in 0..<150 where Feedback.outputIsRunning() { Thread.sleep(forTimeInterval: 0.1) }
+                return !Feedback.outputIsRunning()
+            }
+            func heard(fine: Bool) -> Bool? {
+                guard waitSilence() else { return nil }
+                Volume.set(0.3)
+                Thread.sleep(forTimeInterval: 0.3)
+                KeyTap.post(code: KeyTap.soundUp, down: true, fine: fine, marked: false)
+                KeyTap.post(code: KeyTap.soundUp, down: false, fine: fine, marked: false)
+                for _ in 0..<50 {
+                    if Feedback.outputIsRunning() { return true }
+                    Thread.sleep(forTimeInterval: 0.02)
+                }
+                return false
+            }
+            DispatchQueue.main.sync { tap.stop() }
+            for on in [true, false, true] {
+                Feedback.set(on)
+                Thread.sleep(forTimeInterval: 1)
+                for fine in [false, true] {
+                    let h = heard(fine: fine)
+                    Log.write("feedbacktest: setting \(on ? "on " : "off"), \(fine ? "Option+Shift" : "plain       ") press: "
+                              + (h == nil ? "SKIP (output busy)" : h! ? "click" : "silent"))
+                }
+            }
+            Feedback.set(original)
+            Volume.set(volume)
+            Log.write("feedbacktest: done; setting \(original ? "on" : "off"), volume \(volume) restored")
+            Thread.sleep(forTimeInterval: 0.3)
+            exit(0)
+        }
+    }
+}

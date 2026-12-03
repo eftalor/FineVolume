@@ -16,12 +16,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     let volumeItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let accessItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
     let loginItem = NSMenuItem(title: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
+    let feedbackItem = NSMenuItem(title: "Play Feedback When Volume Is Changed", action: #selector(toggleFeedback),
+                                  keyEquivalent: "")
     var stepItems: [NSMenuItem] = []
 
     func applicationDidFinishLaunching(_ note: Notification) {
         let v = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
         Log.write("start: FineVolume \(v), step \(defaults.integer(forKey: "quarterSteps"))/4, method \(tap.method().rawValue)")
         if CommandLine.arguments.contains("--selftest") { SelfTest.run(tap: tap); return }
+        if CommandLine.arguments.contains("--feedbacktest") { FeedbackTest.run(tap: tap); return }
         buildMenu()
         ensureAccess()
     }
@@ -87,6 +90,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             stepItems.append(item)
             menu.addItem(item)
         }
+        feedbackItem.target = self
+        menu.addItem(feedbackItem)
         menu.addItem(.separator())
         accessItem.target = self
         menu.addItem(accessItem)
@@ -120,6 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             accessItem.action = #selector(askAccess)
         }
         loginItem.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        feedbackItem.state = Feedback.isOn ? .on : .off
     }
 
     func updateIcon() {
@@ -178,6 +184,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         _ = AXIsProcessTrustedWithOptions(opts)
         if trustTimer == nil { ensureAccess() }
     }
+
+    @objc func toggleFeedback() { Feedback.set(!Feedback.isOn) }
 
     @objc func hideIcon() {
         let alert = NSAlert()
