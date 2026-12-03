@@ -18,13 +18,18 @@ enum SelfTest {
 
         // Tap callbacks run on the main run loop, so the presses happen on another thread.
         Thread.detachNewThread {
-            func press(fine: Bool) -> Float {
-                Volume.set(0.5)
+            // One press, or a held key: a press, `repeats` auto-repeat presses (repeat bit set, 80 ms apart), a release.
+            func press(fine: Bool, repeats: Int = 0) -> Float {
+                Volume.set(0.25)
                 Thread.sleep(forTimeInterval: 0.5)
                 KeyTap.post(code: KeyTap.soundUp, down: true, fine: fine, marked: false)
+                for _ in 0..<repeats {
+                    Thread.sleep(forTimeInterval: 0.08)
+                    KeyTap.post(code: KeyTap.soundUp, down: true, fine: fine, marked: false, repeating: true)
+                }
                 KeyTap.post(code: KeyTap.soundUp, down: false, fine: fine, marked: false)
                 Thread.sleep(forTimeInterval: 0.8)
-                return (Volume.get() ?? .nan) - 0.5
+                return (Volume.get() ?? .nan) - 0.25
             }
             func onMain(_ f: @escaping () -> Void) { DispatchQueue.main.sync(execute: f) }
 
@@ -32,6 +37,7 @@ enum SelfTest {
             onMain { tap.stop() }
             results.append(("macOS, plain press (no tap)", press(fine: false), 1 / 16))
             results.append(("macOS, synthetic Option+Shift press (no tap)", press(fine: true), 1 / 64))
+            results.append(("macOS, held key: press + 7 repeats (no tap)", press(fine: false, repeats: 7), 8 / 16))
             for (method, steps) in [("modify", 1), ("post", 1), ("post", 2), ("modify", 2)] {
                 onMain {
                     defaults.set(method, forKey: "method")
@@ -39,6 +45,8 @@ enum SelfTest {
                     _ = tap.start()
                 }
                 results.append(("tap \(method), \(steps) quarter step(s)", press(fine: false), Float(steps) / 64))
+                results.append(("tap \(method), \(steps) quarter step(s), held: press + 7 repeats",
+                                press(fine: false, repeats: 7), Float(8 * steps) / 64))
             }
             onMain { tap.stop() }
 

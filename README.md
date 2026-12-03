@@ -8,6 +8,7 @@ exactly as if you held **Option+Shift**, without holding anything.
 - Uses macOS's own quarter steps: the same on-screen volume display, the same click sound, the same handling of
   every output device. FineVolume only adds Option+Shift to your key press.
 - Pick the step in the menu bar: **Quarter** (64 levels, default), **Half** (32), or **Standard** (16, macOS as usual).
+- Holding a key repeats in quarter steps too: the whole range in about 2 seconds.
 - Hold any modifier to get macOS's normal behaviour (Option+Shift still works, Option still opens Sound settings).
 - The mute key is left to macOS.
 - Tiny: one menu-bar icon (a little speaker and staircase), no Dock icon, no network, no settings window. A few hundred lines of Swift.

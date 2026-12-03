@@ -87,6 +87,9 @@ final class KeyTap {
         guard steps != 4 else { return pass }  // standard step: macOS as usual
 
         let isDown = ((ns.data1 & 0xFF00) >> 8) == 0xA
+        if defaults.bool(forKey: "debug") {
+            Log.write("key: \(code == Self.soundUp ? "up" : "down") \(isDown ? "press" : "release")\(ns.data1 & 1 == 1 ? " (repeat)" : "") -> \(steps) quarter step(s), \(method().rawValue)")
+        }
         switch method() {
         case .modify:
             event.flags.insert([.maskAlternate, .maskShift])
@@ -105,14 +108,14 @@ final class KeyTap {
     }
 
     /// Posts one volume key event. With `fine` (the default) it carries Option+Shift, i.e. a quarter step.
-    static func post(code: Int, down: Bool, fine: Bool = true, marked: Bool = true) {
+    static func post(code: Int, down: Bool, fine: Bool = true, marked: Bool = true, repeating: Bool = false) {
         let state = down ? 0xA : 0xB
         let mods: NSEvent.ModifierFlags = fine ? [.option, .shift] : []
         guard let ns = NSEvent.otherEvent(
             with: .systemDefined, location: .zero,
             modifierFlags: NSEvent.ModifierFlags(rawValue: UInt(state << 8)).union(mods),
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil,
-            subtype: 8, data1: (code << 16) | (state << 8), data2: -1),
+            subtype: 8, data1: (code << 16) | (state << 8) | (repeating ? 1 : 0), data2: -1),
             let cg = ns.cgEvent
         else { return }
         cg.flags = fine ? [.maskAlternate, .maskShift] : []

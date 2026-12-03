@@ -51,6 +51,12 @@ Started 2026-12-03.
   Posts unmarked volume-up presses, measures CoreAudio's virtual main volume from 0.5, restores the volume.
 - **2026-12-03 on the Air (27.2.1): all 6 PASS**: plain press 4/64, synthetic Option+Shift 1/64, tap modify 1 → 1/64,
   post 1 → 1/64, post 2 → 2/64, modify 2 → 2/64. So BezelServices honours the flags of synthetic events.
+- **Held keys, 2026-12-03:** self-test with a press + 7 repeat events (repeat bit, data1 & 1): macOS alone 8/16,
+  with the tap 8/64 (quarter) and 16/64 (half), both methods: 11/11 PASS. Real F11/F12 holds on the Air (debug log):
+  repeats start after ~0.4 s and come every ~33 ms (the user's key-repeat setting); each became one quarter step
+  (259 repeats, every press had its release). A hold sweeps 0-100 % in ~2 s (macOS alone: ~0.5 s).
+- Debug log: `defaults write local.finevolume debug -bool true` logs every volume key event the tap sees
+  (`key: up|down press|release (repeat) -> N quarter step(s), method`); `defaults delete local.finevolume debug` to stop.
 - Log: `~/Library/Logs/FineVolume.log` (start, tap state, access, settings, selftest lines).
 
 ## Release
@@ -78,7 +84,8 @@ Started 2026-12-03.
 - [x] Repo `eftalor/FineVolume`, CI
 - [x] Release 0.1 (2026-12-03)
 - [x] Installed on the Pro with the terminal install; works (2026-12-03)
-- [ ] User check by hand: real F11/F12 presses on the Air and the Pro, key repeat (holding the key), external keyboard
+- [x] Real F11/F12 presses on the Air and the Pro; holding a key (2026-12-03)
+- [ ] External keyboard
 - [ ] Test Open at Login (SMAppService with an ad-hoc signed app) on both Macs
 - [ ] Check Fn+F12 with "Use F1, F2… as standard function keys" on
 
