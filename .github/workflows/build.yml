@@ -16,8 +16,9 @@ permissions:
 
 jobs:
   build:
-    # Pinned (not macos-latest) so the image can't silently change.
-    runs-on: macos-26
+    # Pinned (not macos-latest) so the image can't silently change. macos-15, not 26: FineVolume needs only the
+    # macOS 13 SDK, and macos-26 runners kept every release waiting (cancelled after 15 min without starting).
+    runs-on: macos-15
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7

@@ -70,7 +70,7 @@ Started 2026-12-03.
 ## Release
 
 - Same flow as MiniDeck: `./release.sh X.Y "notes"` (clean tree on `main`, writes `VERSION`, annotated tag, push,
-  follows CI). `.github/workflows/build.yml` on `macos-26` builds, checks both archs, the icon, the version and the
+  follows CI). `.github/workflows/build.yml` on `macos-15` (was `macos-26` until 0.3: long runner waits) builds, checks both archs, the icon, the version and the
   signature, uploads the artifact and, on a tag, publishes `FineVolume-X.Y.zip` and `FineVolume.zip`.
   `rerun-once.yml` retries a failed build once. Tag builds sometimes wait for a `macos-26`
   runner until cancelled (15 min, no steps run); `gh run rerun <id>` again, it got through on the 3rd attempt for 0.1.
