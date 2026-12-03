@@ -58,7 +58,8 @@ Started 2026-12-03.
 - Same flow as MiniDeck: `./release.sh X.Y "notes"` (clean tree on `main`, writes `VERSION`, annotated tag, push,
   follows CI). `.github/workflows/build.yml` on `macos-26` builds, checks both archs, the icon, the version and the
   signature, uploads the artifact and, on a tag, publishes `FineVolume-X.Y.zip` and `FineVolume.zip`.
-  `rerun-once.yml` retries a failed build once.
+  `rerun-once.yml` retries a failed build once. Tag builds sometimes wait for a `macos-26`
+  runner until cancelled (15 min, no steps run); `gh run rerun <id>` again, it got through on the 3rd attempt for 0.1.
 - Only release when the user asks.
 
 ## Traps
@@ -75,7 +76,8 @@ Started 2026-12-03.
 - [x] Tap + Option+Shift injection, menu, Accessibility flow, self-test (0.1)
 - [x] Icon (staircase + speaker, the user's idea)
 - [x] Repo `eftalor/FineVolume`, CI
-- [ ] First release 0.1 when the user says so; install on the Pro with the terminal install
+- [x] Release 0.1 (2026-12-03)
+- [ ] Install on the Pro with the terminal install
 - [ ] User check by hand: real F11/F12 presses on the Air and the Pro, key repeat (holding the key), external keyboard
 - [ ] Test Open at Login (SMAppService with an ad-hoc signed app) on both Macs
 - [ ] Check Fn+F12 with "Use F1, F2… as standard function keys" on
