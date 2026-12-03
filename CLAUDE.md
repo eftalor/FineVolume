@@ -85,7 +85,7 @@ Started 2026-12-03.
 - [x] Release 0.1 (2026-12-03)
 - [x] Installed on the Pro with the terminal install; works (2026-12-03)
 - [x] Real F11/F12 presses on the Air and the Pro; holding a key (2026-12-03)
-- [ ] External keyboard
+- [x] External keyboard on the Pro (2026-12-03, the user)
 - [ ] Test Open at Login (SMAppService with an ad-hoc signed app) on both Macs
 - [ ] Check Fn+F12 with "Use F1, F2… as standard function keys" on
 
