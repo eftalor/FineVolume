@@ -11,7 +11,7 @@ exactly as if you held **Option+Shift**, without holding anything.
 - Holding a key repeats in quarter steps too: the whole range in about 2 seconds.
 - Hold any modifier to get macOS's normal behaviour (Option+Shift still works, Option still opens Sound settings).
 - The mute key is left to macOS.
-- Tiny: one menu-bar icon (a little speaker and staircase), no Dock icon, no network, no settings window. A few hundred lines of Swift.
+- Tiny: one menu-bar icon (a little speaker and staircase; can be hidden), no Dock icon, no network, no settings window. A few hundred lines of Swift.
 
 ## Why
 
@@ -48,6 +48,11 @@ To change the volume keys FineVolume needs **Accessibility** access. On first la
 ### Open at Login
 
 Turn on **Open at Login** in FineVolume's menu.
+
+### Hiding the menu-bar icon
+
+Choose **Hide Menu Bar Icon…** in its menu. FineVolume keeps working. To get the icon back, open FineVolume again
+(from Applications or Spotlight). While it lacks Accessibility access the icon always shows, so you can see the "!".
 
 ## Build
 

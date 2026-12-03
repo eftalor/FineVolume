@@ -25,7 +25,7 @@ Started 2026-12-03.
 - Settings (UserDefaults, domain `local.finevolume`): `quarterSteps` 1 (quarter, default) / 2 (half) / 4 (standard =
   tap passes everything). `accessResetFor` = build stamp of the last self-reset of the TCC entry.
 - `main.swift`: `.accessory` app (LSUIElement, no Dock icon), `NSStatusItem` with menu (volume readout, step
-  choice, Accessibility status, Open at Login via `SMAppService.mainApp`, About, Quit). Menu-bar icon: `menuBarIcon(active:)` draws the
+  choice, Accessibility status, Open at Login via `SMAppService.mainApp`, Hide Menu Bar Icon…, About, Quit). Menu-bar icon: `menuBarIcon(active:)` draws the
   app icon in miniature (24x18 pt template: `speaker.fill` 10 pt + a 4-step staircase); faint with a "!" while the
   tap isn't running. Status items have no window of their own in CGWindowList on macOS 27; check it with
   `screencapture -x -R <menu-bar region>` and crop.
@@ -86,11 +86,13 @@ Started 2026-12-03.
 - [x] Installed on the Pro with the terminal install; works (2026-12-03)
 - [x] Real F11/F12 presses on the Air and the Pro; holding a key (2026-12-03)
 - [x] External keyboard on the Pro (2026-12-03, the user)
+- [x] Hide Menu Bar Icon… (default `hideIcon`; `statusItem.isVisible`, never hidden while the tap isn't running;
+      opening the app again shows it via `applicationShouldHandleReopen`). Tested on the Air 2026-12-03: hide from
+      the menu (the user), reopen shows it, restart with `hideIcon` keeps it hidden (screenshots).
 - [ ] Test Open at Login (SMAppService with an ad-hoc signed app) on both Macs
 - [ ] Check Fn+F12 with "Use F1, F2… as standard function keys" on
 
 ## Ideas
 
-- Option to hide the menu-bar icon (the user's menu bar is crowded; MiniDeck notes): relaunching the app shows it.
 - Same treatment for the brightness keys (Option+Shift also gives quarter steps there).
 - Developer ID signing + notarization would keep the Accessibility grant across updates (needs a paid account).

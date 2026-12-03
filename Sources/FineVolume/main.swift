@@ -92,6 +92,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         menu.addItem(accessItem)
         loginItem.target = self
         menu.addItem(loginItem)
+        let hide = NSMenuItem(title: "Hide Menu Bar Icon…", action: #selector(hideIcon), keyEquivalent: "")
+        hide.target = self
+        menu.addItem(hide)
         menu.addItem(.separator())
         let about = NSMenuItem(title: "About FineVolume", action: #selector(about), keyEquivalent: "")
         about.target = self
@@ -123,6 +126,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let ok = tap.isRunning
         statusItem?.button?.image = Self.menuBarIcon(active: ok)
         statusItem?.button?.toolTip = ok ? "FineVolume" : "FineVolume needs Accessibility access"
+        // Hidden only while working: without Accessibility the "!" icon must stay visible.
+        statusItem?.isVisible = !(ok && defaults.bool(forKey: "hideIcon"))
     }
 
     /// The app icon in miniature: a speaker and a staircase, as a template image (follows light/dark menu bars).
@@ -172,6 +177,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let opts = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary
         _ = AXIsProcessTrustedWithOptions(opts)
         if trustTimer == nil { ensureAccess() }
+    }
+
+    @objc func hideIcon() {
+        let alert = NSAlert()
+        alert.messageText = "Hide the FineVolume icon?"
+        alert.informativeText = "FineVolume keeps working in the background. To show the icon again, open "
+            + "FineVolume again (from Applications or Spotlight)."
+        alert.addButton(withTitle: "Hide Icon")
+        alert.addButton(withTitle: "Cancel")
+        NSApp.activate(ignoringOtherApps: true)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        defaults.set(true, forKey: "hideIcon")
+        Log.write("settings: icon hidden")
+        updateIcon()
+    }
+
+    /// Opening the app while it runs (Finder, Spotlight, `open`) brings a hidden icon back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        if defaults.bool(forKey: "hideIcon") {
+            defaults.set(false, forKey: "hideIcon")
+            Log.write("settings: icon shown again (app reopened)")
+            updateIcon()
+        }
+        return false
     }
 
     @objc func toggleLogin() {
