@@ -77,7 +77,7 @@ Started 2026-12-03.
 - [x] Icon (staircase + speaker, the user's idea)
 - [x] Repo `eftalor/FineVolume`, CI
 - [x] Release 0.1 (2026-12-03)
-- [ ] Install on the Pro with the terminal install
+- [x] Installed on the Pro with the terminal install; works (2026-12-03)
 - [ ] User check by hand: real F11/F12 presses on the Air and the Pro, key repeat (holding the key), external keyboard
 - [ ] Test Open at Login (SMAppService with an ad-hoc signed app) on both Macs
 - [ ] Check Fn+F12 with "Use F1, F2… as standard function keys" on
